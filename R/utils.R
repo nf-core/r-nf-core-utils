@@ -15,7 +15,8 @@
 #' is_valid_string(NULL)          # Returns FALSE
 #' @export
 is_valid_string <- function(input) {
-  !is.null(input) && nzchar(trimws(input))
+  !is.null(input) && length(input) > 0 && !any(is.na(input)) &&
+    all(nzchar(trimws(input)))
 }
 
 #' Check for Non-Empty, Non-Whitespace String
@@ -55,9 +56,12 @@ valid_string <- function(input) {
 #' nullify("Hello") # Returns "Hello"
 #' @export
 nullify <- function(x) {
-  if (is.character(x) && (tolower(x) %in% "null" || trimws(x) == "")) {
+  if (is.null(x) || length(x) == 0 || all(is.na(x))) {
     NULL
-  } else if (is.null(x) || is.na(x)) {
+  } else if (
+    is.character(x) &&
+      all(is.na(x) | tolower(x) %in% "null" | trimws(x) == "")
+  ) {
     NULL
   } else {
     x

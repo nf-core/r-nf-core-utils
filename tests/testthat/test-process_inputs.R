@@ -92,6 +92,55 @@ test_that("process_inputs", {
   )
 })
 
+test_that("process_inputs, multiple files as list string", {
+  td <- withr::local_tempdir()
+  withr::local_dir(td)
+  dir.create("input")
+  file.create(c("input/sample1.rcc", "input/sample2.rcc"))
+
+  opt <- list(
+    rcc_files = "input/sample1.rcc input/sample2.rcc",
+    prefix = "test"
+  )
+
+  expect_equal(
+    process_inputs(
+      opt,
+      keys_to_nullify = c("rcc_files", "prefix"),
+      expected_files = c("rcc_files"),
+      required_opts = c("rcc_files", "prefix")
+    ),
+    list(
+      rcc_files = c("input/sample1.rcc", "input/sample2.rcc"),
+      prefix = "test"
+    )
+  )
+
+  opt_override <- list(rcc_files = NULL)
+  expect_equal(
+    process_inputs(
+      opt_override,
+      args = '--rcc_files "input/sample1.rcc input/sample2.rcc"',
+      expected_files = c("rcc_files"),
+      required_opts = c("rcc_files")
+    ),
+    list(
+      rcc_files = c("input/sample1.rcc", "input/sample2.rcc")
+    )
+  )
+
+  opt_missing <- list(
+    rcc_files = "input/sample1.rcc input/missing.rcc"
+  )
+  expect_error(
+    process_inputs(
+      opt_missing,
+      expected_files = c("rcc_files")
+    ),
+    regexp = "rcc_files: input/missing.rcc is not a valid file"
+  )
+})
+
 test_that("process_inputs, files/folder error", {
   opt <- list(folder = "test")
 

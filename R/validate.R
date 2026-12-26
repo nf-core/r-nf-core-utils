@@ -149,11 +149,13 @@ validate_folder <- function(x, variable_name = NULL) {
 
 #' Check if value is an existing file
 #'
-#' @param x String to check
+#' @param x String or character vector of file paths to check.
+#'   A space-separated string of file paths is split and each file is
+#'   validated.
 #' @param variable_name Name of the variable to print if error occurs
 #'
-#' @return x, or NULL if is null and ERROR if x
-#' isn't an existing file
+#' @return Character vector of valid file paths, or NULL if is null and
+#'   ERROR if any path isn't an existing file
 #' @examples
 #' try(validate_file("test")) # ERROR
 #' @export
@@ -162,11 +164,22 @@ validate_file <- function(x, variable_name = NULL) {
     return(NULL)
   }
 
-  if (!file.exists(x)) {
+  files <- unlist(lapply(x, function(path) {
+    trimmed <- if (is.character(path)) trimws(path) else path
+    if (file.exists(trimmed)) {
+      trimmed
+    } else {
+      strsplit(trimmed, "\\s+")[[1]]
+    }
+  }))
+
+  invalid_files <- files[!file.exists(files)]
+  if (length(invalid_files) > 0) {
     stop(
       "Value of ", variable_name, ": ",
-      x, " is not a valid file"
+      paste(invalid_files, collapse = ", "),
+      " is not a valid file"
     )
   }
-  x
+  files
 }

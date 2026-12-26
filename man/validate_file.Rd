@@ -7,13 +7,15 @@
 validate_file(x, variable_name = NULL)
 }
 \arguments{
-\item{x}{String to check}
+\item{x}{String or character vector of file paths to check.
+A space-separated string of file paths is split and each file is
+validated.}
 
 \item{variable_name}{Name of the variable to print if error occurs}
 }
 \value{
-x, or NULL if is null and ERROR if x
-isn't an existing file
+Character vector of valid file paths, or NULL if is null and
+ERROR if any path isn't an existing file
 }
 \description{
 Check if value is an existing file
