@@ -59,10 +59,44 @@ test_that("validate_file", {
 
   td <- withr::local_tempdir()
   test_file_path <- file.path(td, "test_file.txt")
-  file.create(test_file_path)
+  test_file_path2 <- file.path(td, "test_file2.txt")
+  file.create(test_file_path, test_file_path2)
   expect_equal(
     validate_file(test_file_path, "value"),
     test_file_path
+  )
+  expect_equal(
+    validate_file(paste(test_file_path, test_file_path2), "value"),
+    c(test_file_path, test_file_path2)
+  )
+  expect_equal(
+    validate_file(
+      paste0("  ", test_file_path, "   ", test_file_path2, "  "),
+      "value"
+    ),
+    c(test_file_path, test_file_path2)
+  )
+  expect_equal(
+    validate_file(c(test_file_path, test_file_path2), "value"),
+    c(test_file_path, test_file_path2)
+  )
+
+  spaced_dir <- file.path(td, "dir with space")
+  dir.create(spaced_dir)
+  spaced_file <- file.path(spaced_dir, "test file.txt")
+  file.create(spaced_file)
+  expect_equal(
+    validate_file(spaced_file, "value"),
+    spaced_file
+  )
+
+  expect_error(
+    validate_file(paste(test_file_path, "missing.txt"), "value"),
+    regexp = "value: missing.txt is not a valid file"
+  )
+  expect_error(
+    validate_file("missing1.txt missing2.txt", "value"),
+    regexp = "value: missing1.txt, missing2.txt is not a valid file"
   )
 })
 
